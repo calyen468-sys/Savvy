@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKTG 303 – E-Business Quiz Bank</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --surface: #141828;
+    --card: #1a2035;
+    --border: #252d47;
+    --accent: #4f8aff;
+    --accent2: #7c3aed;
+    --green: #22d3a0;
+    --red: #ff5370;
+    --yellow: #fbbf24;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0d1a2a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,138,255,.18), transparent);
+    pointer-events: none;
+  }
+  .course-tag {
+    display: inline-block;
+    background: rgba(79,138,255,.15);
+    border: 1px solid rgba(79,138,255,.35);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, #fff 30%, #4f8aff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: .95rem;
+    max-width: 520px;
+    margin: 0 auto 20px;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .stat-pill strong { color: var(--text); }
+
+  /* ── CONTROLS ── */
+  .controls {
+    max-width: 960px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .session-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .8rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .action-btns { display: flex; gap: 10px; }
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3a73f0; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── QUIZ SCORE BAR ── */
+  #score-bar {
+    max-width: 960px;
+    margin: 18px auto 0;
+    padding: 0 20px;
+    display: none;
+  }
+  .score-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .score-label { color: var(--muted); font-size: .85rem; }
+  .progress-track {
+    flex: 1;
+    min-width: 180px;
+    height: 8px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 999px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── SESSION SECTIONS ── */
+  .quiz-container {
+    max-width: 960px;
+    margin: 24px auto 60px;
+    padding: 0 20px;
+  }
+  .session-section { margin-bottom: 40px; }
+  .session-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .session-badge {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .session-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .q-count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+
+  /* ── QUESTION CARDS ── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    transition: border-color .2s;
+  }
+  .question-card:hover { border-color: rgba(79,138,255,.3); }
+  .q-number {
+    font-family: 'Syne', sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: .97rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(79,138,255,.08);
+  }
+  .option-btn .opt-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .78rem;
+    color: var(--accent);
+    min-width: 20px;
+  }
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(34,211,160,.1);
+    color: var(--green);
+  }
+  .option-btn.correct .opt-label { color: var(--green); }
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(255,83,112,.1);
+    color: var(--red);
+  }
+  .option-btn.wrong .opt-label { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(79,138,255,.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: .84rem;
+    color: var(--muted);
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--accent); }
+
+  /* ── HIDDEN SECTIONS ── */
+  .session-section.hidden { display: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 28px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .78rem;
+  }
+
+  @media (max-width: 600px) {
+    .controls { flex-direction: column; align-items: flex-start; }
+    header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="course-tag">MKTG 303 · E-Business</div>
+  <h1>Quiz Bank — All Sessions</h1>
+  <p>Test your knowledge across all 9 sessions. Click an option to answer each question and see instant feedback.</p>
+  <div class="stats-row">
+    <div class="stat-pill"><strong>160</strong> Questions</div>
+    <div class="stat-pill"><strong>9</strong> Sessions</div>
+    <div class="stat-pill"><strong>MCQ</strong> Format</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="session-filters" id="filters">
+    <button class="filter-btn active" onclick="filterSession('all',this)">All Sessions</button>
+    <button class="filter-btn" onclick="filterSession('s1',this)">Session 1</button>
+    <button class="filter-btn" onclick="filterSession('s2',this)">Session 2</button>
+    <button class="filter-btn" onclick="filterSession('s3',this)">Session 3</button>
+    <button class="filter-btn" onclick="filterSession('s4',this)">Session 4</button>
+    <button class="filter-btn" onclick="filterSession('s5',this)">Session 5</button>
+    <button class="filter-btn" onclick="filterSession('s6',this)">Session 6</button>
+    <button class="filter-btn" onclick="filterSession('s7',this)">Session 7</button>
+    <button class="filter-btn" onclick="filterSession('s8',this)">Session 8</button>
+    <button class="filter-btn" onclick="filterSession('s9',this)">Session 9</button>
+  </div>
+  <div class="action-btns">
+    <button class="btn btn-outline" onclick="resetAll()">Reset All</button>
+    <button class="btn btn-primary" onclick="revealAll()">Show All Answers</button>
+  </div>
+</div>
+
+<div id="score-bar">
+  <div class="score-card">
+    <div>
+      <div class="score-num" id="score-num">0 / 0</div>
+      <div class="score-label">Questions Answered</div>
+    </div>
+    <div class="progress-track" style="flex:1">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div>
+      <div class="score-num" id="pct-num" style="font-size:1.4rem">—</div>
+      <div class="score-label">Score %</div>
+    </div>
+  </div>
+</div>
+
+<div class="quiz-container" id="quiz-container"></div>
+
+<footer>MKTG 303 · E-Business Quiz Bank · All Sessions 1–9 · 160 Questions</footer>
+
+<script>
+const sessions = [
+  {
+    id: 's1',
+    title: 'Introduction to E-Business',
+    questions: [
+      {
+        q: "Which of the following BEST defines e-business?",
+        opts: ["Buying and selling goods exclusively via the internet","The use of internet and digital technologies to conduct and support business processes","A company that operates without a physical storefront","Electronic payment systems used in retail"],
+        ans: 1,
+        exp: "E-business encompasses the use of internet and digital technologies across all business processes—not just buying and selling, which is more specifically e-commerce."
+      },
+      {
+        q: "E-commerce is best described as:",
+        opts: ["All internet-based business activities","The subset of e-business focusing on buying and selling transactions online","Managing supply chains through digital networks","Using social media for marketing purposes"],
+        ans: 1,
+        exp: "E-commerce is a subset of e-business specifically concerned with online buying and selling transactions."
+      },
+      {
+        q: "Which model describes transactions between two businesses conducted over the internet?",
+        opts: ["B2C","C2C","B2B","G2C"],
+        ans: 2,
+        exp: "B2B (Business-to-Business) refers to commercial transactions between businesses, such as a manufacturer selling to a wholesaler."
+      },
+      {
+        q: "Amazon's retail platform selling products directly to individual consumers is an example of:",
+        opts: ["B2B","C2C","B2C","B2G"],
+        ans: 2,
+        exp: "B2C (Business-to-Consumer) involves businesses selling products or services directly to end consumers."
+      },
+      {
+        q: "eBay's auction model where individuals sell to other individuals is classified as:",
+        opts: ["B2C","C2C","B2B","G2B"],
+        ans: 1,
+        exp: "C2C (Consumer-to-Consumer) platforms facilitate transactions between individual users, like eBay or Craigslist."
+      },
+      {
+        q: "Which of the following is a key characteristic that distinguishes e-business from traditional business?",
+        opts: ["Use of human resources","Physical distribution networks","24/7 global accessibility","Print-based marketing"],
+        ans: 2,
+        exp: "A core e-business feature is around-the-clock global accessibility, enabling businesses to reach customers worldwide at any time."
+      },
+      {
+        q: "A 'brick-and-mortar' business refers to:",
+        opts: ["A business operating exclusively online","A business with a physical presence and location","A construction company","A government-owned enterprise"],
+        ans: 1,
+        exp: "Brick-and-mortar describes traditional businesses with physical locations, as opposed to online-only operations."
+      },
+      {
+        q: "The term 'clicks-and-mortar' describes:",
+        opts: ["A purely online retailer","A business combining both physical and online presence","A digital marketing strategy","A type of payment gateway"],
+        ans: 1,
+        exp: "Clicks-and-mortar (also called bricks-and-clicks) businesses combine physical locations with an online presence, like most major retail chains today."
+      },
+      {
+        q: "Which of the following represents a primary advantage of e-business for consumers?",
+        opts: ["Reduced product quality","Higher transaction costs","Convenience and wider product selection","Limited payment options"],
+        ans: 2,
+        exp: "Consumers benefit from e-business through convenience (shop anytime, anywhere) and access to a much broader selection of products."
+      },
+      {
+        q: "The concept of 'disintermediation' in e-business means:",
+        opts: ["Adding more intermediaries to the supply chain","Removing intermediaries between producers and consumers","Increasing distribution costs","Expanding retail networks"],
+        ans: 1,
+        exp: "Disintermediation refers to the removal of middlemen (wholesalers, distributors) enabling producers to deal directly with end consumers."
+      },
+      {
+        q: "Which of the following is NOT a typical e-business model?",
+        opts: ["Online retail","Subscription services","Door-to-door physical sales","Affiliate marketing"],
+        ans: 2,
+        exp: "Door-to-door physical sales is a traditional business model and does not utilize digital/internet technologies."
+      },
+      {
+        q: "What does 'value proposition' mean in the context of e-business?",
+        opts: ["The price of a product","The clear statement of benefits a company offers to customers","The profit margin of a business","A tax strategy for online businesses"],
+        ans: 1,
+        exp: "A value proposition articulates the unique benefits and value a company promises to deliver to customers, distinguishing it from competitors."
+      },
+      {
+        q: "Which of the following best describes the 'long tail' concept in e-business?",
+        opts: ["A pricing strategy for premium goods","The ability to profitably sell a large number of niche products in small quantities","A logistics model for delivery","A customer retention program"],
+        ans: 1,
+        exp: "The 'long tail' concept, popularized by Chris Anderson, describes how internet-based retailers can profitably offer many niche products that individually sell in low volumes."
+      },
+      {
+        q: "A pure-play business is one that:",
+        opts: ["Operates exclusively online without a physical presence","Has both physical and online operations","Focuses only on B2B transactions","Operates only in one country"],
+        ans: 0,
+        exp: "Pure-play businesses operate entirely online with no physical retail presence, such as early Amazon or Zappos."
+      },
+      {
+        q: "Which internet technology fundamentally enabled the growth of e-business in the 1990s?",
+        opts: ["Mainframe computing","The World Wide Web (WWW) and HTML","Radio broadcasting","Satellite television"],
+        ans: 1,
+        exp: "The development of the World Wide Web and HTML in the early 1990s provided the user-friendly interface that enabled mass adoption of the internet for commerce."
+      },
+    ]
+  },
+  {
+    id: 's2',
+    title: 'Network Economy & Business Environment',
+    questions: [
+      {
+        q: "The 'network economy' is primarily characterized by:",
+        opts: ["Physical distribution of goods","Value created through connectivity and relationships between networked participants","The dominance of manufacturing industries","Traditional supply-chain management"],
+        ans: 1,
+        exp: "In a network economy, value is generated through connections and relationships—the more participants in a network, the greater the value for all members."
+      },
+      {
+        q: "Metcalfe's Law states that the value of a network is proportional to:",
+        opts: ["The number of companies in the industry","The square of the number of connected users","The speed of internet connections","The size of individual transactions"],
+        ans: 1,
+        exp: "Metcalfe's Law holds that a network's value grows proportional to the square of the number of its users (n²), explaining the exponential value of social networks."
+      },
+      {
+        q: "Which term describes the tendency for early network advantages to become self-reinforcing?",
+        opts: ["First-mover disadvantage","Network effects","Market saturation","Diminishing returns"],
+        ans: 1,
+        exp: "Network effects (also called network externalities) occur when a product or service becomes more valuable as more people use it, creating positive feedback loops."
+      },
+      {
+        q: "In a PESTEL analysis applied to e-business, the 'T' stands for:",
+        opts: ["Trade","Technology","Tax","Trend"],
+        ans: 1,
+        exp: "PESTEL stands for Political, Economic, Social, Technological, Environmental, and Legal factors in the macro-business environment."
+      },
+      {
+        q: "Which of the following is a key feature of the digital economy compared to the traditional economy?",
+        opts: ["High marginal costs of reproduction","Geographic limitations on trade","Information goods have near-zero marginal costs","Declining role of intellectual property"],
+        ans: 2,
+        exp: "In the digital economy, the marginal cost of reproducing and distributing information goods (software, music, e-books) approaches zero, unlike physical goods."
+      },
+      {
+        q: "Porter's Five Forces model helps analyze:",
+        opts: ["Internal resource allocation","Competitive forces shaping an industry's profitability","Employee motivation strategies","Government regulatory frameworks"],
+        ans: 1,
+        exp: "Porter's Five Forces framework analyzes the five competitive forces—threat of new entrants, buyer power, supplier power, substitute threats, and industry rivalry—that shape industry profitability."
+      },
+      {
+        q: "The digital divide refers to:",
+        opts: ["Differences in profit between digital and traditional firms","The gap between those with and without access to digital technology","Differences in internet speed across providers","Competing web browsers"],
+        ans: 1,
+        exp: "The digital divide describes the inequality between populations that have access to modern information and communication technology and those that don't."
+      },
+      {
+        q: "In the context of e-business, 'lock-in' means:",
+        opts: ["Restricting employee access to systems","Creating conditions that make it costly for customers to switch to competitors","Securing website data","Setting fixed prices"],
+        ans: 1,
+        exp: "Lock-in strategies create switching costs—technical, financial, or social—that make it difficult and expensive for customers to move to a competitor's product."
+      },
+      {
+        q: "Which of the following is an example of a 'platform business model'?",
+        opts: ["A factory producing cars","Uber connecting drivers and passengers","A restaurant serving food","A publishing house printing books"],
+        ans: 1,
+        exp: "Platform business models create value by facilitating interactions between two or more distinct user groups (e.g., Uber connecting drivers and riders, Airbnb connecting hosts and guests)."
+      },
+      {
+        q: "Globalization in the context of e-business primarily refers to:",
+        opts: ["Operating in a single local market","The ability of businesses to reach international markets via digital channels","Government control of internet access","Limiting trade to regional areas"],
+        ans: 1,
+        exp: "E-business enables even small companies to access global markets through digital channels, dramatically reducing the barriers to international trade."
+      },
+      {
+        q: "The concept of 'creative destruction' (Schumpeter) in e-business relates to:",
+        opts: ["Destroying outdated computer systems","New digital innovations replacing and displacing traditional business models","Marketing campaigns that create buzz","Data breaches in companies"],
+        ans: 1,
+        exp: "Schumpeter's creative destruction describes how innovation systematically destroys existing economic structures and creates new ones—as seen with streaming services replacing DVD rental stores."
+      },
+      {
+        q: "Which economic model best explains why online marketplaces often become 'winner-takes-all' markets?",
+        opts: ["Perfect competition","Positive network effects and economies of scale","Monopolistic competition","Oligopoly theory"],
+        ans: 1,
+        exp: "Positive network effects combined with economies of scale mean that as one platform gains users, it becomes more valuable, attracting even more users and creating dominant market positions."
+      },
+      {
+        q: "A two-sided market (or platform) is one where:",
+        opts: ["A company sells to two different product lines","A platform serves two distinct user groups that provide value to each other","A business operates in two countries","A firm has two revenue streams"],
+        ans: 1,
+        exp: "Two-sided markets serve two distinct groups whose interaction creates value (e.g., credit card networks need both merchants and cardholders; social media needs content creators and viewers)."
+      },
+      {
+        q: "The 'attention economy' concept in digital business suggests that:",
+        opts: ["Consumers pay attention to price above all else","Human attention is the scarce resource that digital businesses compete for","Physical attention spans have increased with digital media","Online advertisers have unlimited customer attention"],
+        ans: 1,
+        exp: "In the attention economy, the limiting resource is not information (which is abundant) but human attention. Digital businesses compete intensely to capture and hold user attention."
+      },
+      {
+        q: "Which competitive strategy involves using digital technologies to offer the lowest prices?",
+        opts: ["Differentiation strategy","Cost leadership strategy","Focus/niche strategy","Blue ocean strategy"],
+        ans: 1,
+        exp: "Cost leadership strategy uses technology and scale to achieve the lowest production and distribution costs, enabling competitive pricing."
+      },
+    ]
+  },
+  {
+    id: 's3',
+    title: 'Enablers & Drivers of E-Business',
+    questions: [
+      {
+        q: "Which technology is considered the foundational infrastructure enabler for e-business?",
+        opts: ["Radio frequency identification (RFID)","The internet and broadband connectivity","Blockchain","3D printing"],
+        ans: 1,
+        exp: "The internet and broadband connectivity form the foundational infrastructure that enables all e-business activity by connecting buyers, sellers, and information globally."
+      },
+      {
+        q: "SSL/TLS encryption in e-business primarily serves to:",
+        opts: ["Increase website loading speed","Ensure secure data transmission between browsers and servers","Reduce server storage costs","Improve search engine rankings"],
+        ans: 1,
+        exp: "SSL (Secure Sockets Layer) / TLS (Transport Layer Security) encrypts data transmitted between users' browsers and web servers, protecting sensitive information like payment details."
+      },
+      {
+        q: "Which of the following is a KEY driver of e-business adoption by consumers?",
+        opts: ["Increased government regulation","Growing smartphone penetration and mobile internet access","Decline in global literacy","Rising postal costs"],
+        ans: 1,
+        exp: "The proliferation of smartphones and affordable mobile internet access has been a major driver of e-business adoption, enabling anytime, anywhere access to online services."
+      },
+      {
+        q: "Cloud computing enables e-businesses primarily by:",
+        opts: ["Providing physical office spaces","Offering scalable IT resources on-demand without heavy capital investment","Reducing internet speeds","Creating physical distribution centers"],
+        ans: 1,
+        exp: "Cloud computing allows businesses to access scalable computing resources (storage, processing, software) on-demand, dramatically reducing the upfront capital required to launch and scale."
+      },
+      {
+        q: "Which factor is considered a SOCIAL driver of e-business growth?",
+        opts: ["Lower corporate tax rates","Changing consumer attitudes favoring convenience and online shopping","Reduced internet bandwidth costs","Stricter data privacy laws"],
+        ans: 1,
+        exp: "Shifting consumer behaviors and attitudes—including preference for convenience, price comparison, and 24/7 availability—are powerful social drivers of e-business adoption."
+      },
+      {
+        q: "What role do payment gateways play in e-business?",
+        opts: ["They manage inventory in warehouses","They facilitate secure processing of online payment transactions","They design e-commerce websites","They track delivery logistics"],
+        ans: 1,
+        exp: "Payment gateways (e.g., PayPal, Stripe) are technology services that authorize and process payment transactions in online businesses, securely connecting merchants, customers, and banks."
+      },
+      {
+        q: "Which of the following BEST describes a key technological enabler of personalization in e-business?",
+        opts: ["Manual customer surveys","Big data analytics and machine learning algorithms","Print catalogues","Telephone sales representatives"],
+        ans: 1,
+        exp: "Big data analytics and machine learning enable companies to analyze vast amounts of customer behavioral data to deliver personalized product recommendations, pricing, and content."
+      },
+      {
+        q: "The rise of social media has enabled e-businesses to:",
+        opts: ["Reduce customer interactions","Engage with customers directly, gather feedback, and enable social commerce","Eliminate the need for websites","Reduce marketing budgets to zero"],
+        ans: 1,
+        exp: "Social media platforms enable direct customer engagement, word-of-mouth amplification, targeted advertising, and social commerce (purchasing within social platforms)."
+      },
+      {
+        q: "What is a 'digital ecosystem' in the context of e-business?",
+        opts: ["Environmental protection measures for data centers","A network of organizations, technologies, and customers that interact to create mutual value","A government internet regulatory body","A type of operating system for e-commerce websites"],
+        ans: 1,
+        exp: "A digital ecosystem is a complex network of companies, platforms, customers, and technologies that interact and co-evolve, creating value through their interdependencies."
+      },
+      {
+        q: "Which regulatory development has significantly affected e-business data practices?",
+        opts: ["The invention of HTML","GDPR (General Data Protection Regulation)","The creation of Amazon","The launch of Wi-Fi"],
+        ans: 1,
+        exp: "The EU's General Data Protection Regulation (GDPR, 2018) has had a major global impact on how e-businesses collect, store, and process personal data of customers."
+      },
+      {
+        q: "Artificial Intelligence (AI) in e-business is MOST commonly used for:",
+        opts: ["Physical product manufacturing","Chatbots, recommendations, fraud detection, and personalization","Traditional newspaper advertising","Managing employee payroll"],
+        ans: 1,
+        exp: "AI is widely applied in e-business for customer service chatbots, personalized product recommendations, fraud detection in payments, and demand forecasting."
+      },
+      {
+        q: "What is the primary role of Application Programming Interfaces (APIs) in e-business?",
+        opts: ["Designing user-facing website interfaces","Enabling different software systems to communicate and share data with each other","Replacing human customer service agents","Managing physical warehouses"],
+        ans: 1,
+        exp: "APIs allow different software applications to communicate and share data, enabling e-businesses to integrate third-party services (payment, shipping, maps) into their platforms."
+      },
+      {
+        q: "Mobile commerce (m-commerce) refers to:",
+        opts: ["Commerce conducted via telephone calls","E-commerce transactions conducted through mobile devices like smartphones and tablets","Commerce for the military sector","Manufacturing using mobile equipment"],
+        ans: 1,
+        exp: "M-commerce is the buying and selling of goods and services through wireless handheld devices such as smartphones and tablets."
+      },
+      {
+        q: "Which of the following is a LEGAL enabler/driver that encourages e-business development?",
+        opts: ["Physical property laws","Electronic signature legislation and online contract recognition","Import tariffs","Environmental regulations"],
+        ans: 1,
+        exp: "Laws recognizing electronic signatures and online contracts (such as the Electronic Commerce Act) provide the legal framework that enables businesses and consumers to confidently engage in e-business."
+      },
+      {
+        q: "The Internet of Things (IoT) contributes to e-business primarily by:",
+        opts: ["Reducing internet usage","Connecting physical objects to the internet, enabling data collection and new service models","Replacing e-commerce websites","Eliminating the need for logistics"],
+        ans: 1,
+        exp: "IoT connects physical devices (appliances, vehicles, sensors) to the internet, enabling data-driven services, predictive maintenance, and new business models based on usage data."
+      },
+    ]
+  },
+  {
+    id: 's4',
+    title: 'E-Business Models & Revenue',
+    questions: [
+      {
+        q: "A business model describes:",
+        opts: ["Only a company's marketing strategy","How a company creates, delivers, and captures value","The technical architecture of a website","A company's organizational hierarchy"],
+        ans: 1,
+        exp: "A business model is a holistic description of how a company creates value for customers, delivers that value, and captures a portion of it as revenue."
+      },
+      {
+        q: "Which revenue model involves charging customers a recurring fee for continued access to a product or service?",
+        opts: ["Transactional revenue model","Freemium model","Subscription revenue model","Advertising revenue model"],
+        ans: 2,
+        exp: "The subscription model charges customers a recurring periodic fee (monthly, annually) for ongoing access to a product or service, as used by Netflix, Spotify, and Amazon Prime."
+      },
+      {
+        q: "The 'freemium' model involves:",
+        opts: ["Giving products away completely for free","Offering a basic version for free while charging for premium features","Charging a premium price for all products","A lottery-based pricing system"],
+        ans: 1,
+        exp: "Freemium combines 'free' and 'premium'—the basic tier is free to attract users, while advanced features, capacity, or functionality require payment (e.g., Spotify, Dropbox)."
+      },
+      {
+        q: "An affiliate marketing model generates revenue by:",
+        opts: ["Selling products directly to consumers","Earning commissions by referring customers to other businesses","Charging users for account registration","Selling advertising space only"],
+        ans: 1,
+        exp: "Affiliate marketing earns revenue by referring web traffic or customers to other companies' websites in exchange for a commission on resulting sales or leads."
+      },
+      {
+        q: "Which e-business model matches buyers and sellers without holding inventory?",
+        opts: ["Traditional retailer","Online marketplace / brokerage model","Manufacturer direct model","Subscription box service"],
+        ans: 1,
+        exp: "Marketplace/brokerage models (like eBay, Airbnb) connect buyers and sellers and earn fees without owning the inventory or assets being transacted."
+      },
+      {
+        q: "The advertising revenue model used by Google and Facebook is based on:",
+        opts: ["Charging users per page view","Selling user attention and data to advertisers","Subscription fees from all users","Charging per search query"],
+        ans: 1,
+        exp: "Google, Facebook, and similar platforms offer free services to users and generate revenue by selling advertisers access to their large, well-targeted audiences."
+      },
+      {
+        q: "Which concept describes the total amount of money a business can expect from a single customer account throughout their relationship?",
+        opts: ["Return on Investment (ROI)","Customer Lifetime Value (CLV)","Net Promoter Score (NPS)","Customer Acquisition Cost (CAC)"],
+        ans: 1,
+        exp: "Customer Lifetime Value (CLV) estimates the total revenue a business can reasonably expect from a single customer account over the duration of their relationship."
+      },
+      {
+        q: "A 'marketplace' platform differs from a traditional retailer because it:",
+        opts: ["Manufactures its own products","Acts as an intermediary connecting third-party buyers and sellers","Employs the largest number of staff","Has the highest profit margins"],
+        ans: 1,
+        exp: "Unlike traditional retailers that buy and sell their own inventory, marketplace platforms connect third-party buyers and sellers, earning fees or commissions on transactions."
+      },
+      {
+        q: "Which business model does Wikipedia use?",
+        opts: ["Subscription","Advertising-based","Donation/non-profit","Transactional"],
+        ans: 2,
+        exp: "Wikipedia operates as a non-profit, relying on donations from users and organizations rather than advertising or subscription fees."
+      },
+      {
+        q: "Software as a Service (SaaS) is primarily characterized by:",
+        opts: ["Software sold as a one-time purchase on physical media","Software delivered over the internet on a subscription basis","Free open-source software","Custom software built for each individual client"],
+        ans: 1,
+        exp: "SaaS delivers software applications over the internet on a subscription basis, rather than installing and maintaining software locally (examples: Salesforce, Microsoft 365, Google Workspace)."
+      },
+      {
+        q: "The 'razor and blade' model in e-business involves:",
+        opts: ["Selling products at high prices","Selling a core product cheaply to drive sales of high-margin consumables or services","Offering all services for free","Competing solely on price"],
+        ans: 1,
+        exp: "Like selling razors cheaply but blades at a premium, this model sells the core product at low cost to generate ongoing revenue from complementary consumables or services (e.g., printers and ink)."
+      },
+      {
+        q: "Which type of e-business model involves government agencies providing services to citizens online?",
+        opts: ["B2B","B2C","G2C (Government-to-Consumer)","C2C"],
+        ans: 2,
+        exp: "G2C (Government-to-Consumer) models involve governments delivering services and information to citizens digitally, such as online tax filing, license renewals, and benefit applications."
+      },
+      {
+        q: "What is 'dynamic pricing' in e-business?",
+        opts: ["Prices that are fixed throughout the year","Adjusting prices in real-time based on demand, competition, and other factors","Prices that change monthly","Prices set by government regulation"],
+        ans: 1,
+        exp: "Dynamic pricing uses algorithms to adjust prices in real-time based on factors such as demand levels, competitor pricing, time of day, and customer segments (used by airlines, ride-sharing, hotels)."
+      },
+      {
+        q: "The concept of 'multi-sided platforms' creates value by:",
+        opts: ["Focusing exclusively on a single customer segment","Facilitating interactions between multiple distinct user groups simultaneously","Eliminating all intermediaries","Focusing only on B2B transactions"],
+        ans: 1,
+        exp: "Multi-sided platforms serve multiple customer segments simultaneously and create value by enabling interactions between them (e.g., Apple's App Store serves both app developers and device users)."
+      },
+      {
+        q: "Which term describes the practice of selling additional, more expensive products to existing customers?",
+        opts: ["Cross-selling","Upselling","Bundling","Discounting"],
+        ans: 1,
+        exp: "Upselling involves encouraging customers to purchase a higher-end product or upgrade from their original choice, increasing average transaction value."
+      },
+    ]
+  },
+  {
+    id: 's5',
+    title: 'E-Business Strategy',
+    questions: [
+      {
+        q: "A competitive advantage in e-business is MOST sustainable when it is:",
+        opts: ["Based solely on low pricing","Built on unique capabilities that are hard for competitors to imitate","Dependent on a single technology","Focused on short-term promotions"],
+        ans: 1,
+        exp: "Sustainable competitive advantage comes from capabilities or resources that are valuable, rare, inimitable, and non-substitutable (VRIN framework), making them difficult for competitors to copy."
+      },
+      {
+        q: "Porter's generic strategies include all of the following EXCEPT:",
+        opts: ["Cost leadership","Differentiation","Focus (niche)","Merger strategy"],
+        ans: 3,
+        exp: "Porter's three generic competitive strategies are cost leadership, differentiation, and focus (niche). 'Merger strategy' is not one of Porter's generic strategies."
+      },
+      {
+        q: "A SWOT analysis examines:",
+        opts: ["Sales, Workflow, Operations, Technology","Strengths, Weaknesses, Opportunities, Threats","Strategy, Workforce, Objectives, Timeline","Systems, Websites, Operations, Transactions"],
+        ans: 1,
+        exp: "SWOT analysis evaluates a company's internal Strengths and Weaknesses alongside external Opportunities and Threats in its environment."
+      },
+      {
+        q: "The 'first-mover advantage' in e-business refers to:",
+        opts: ["Being the first company to file taxes online","The competitive benefits gained by being the first to enter a new market","Being the first to hire digital employees","Launching the first product with the lowest price"],
+        ans: 1,
+        exp: "First-mover advantage describes the benefits a company may gain by being the earliest significant competitor in a new market, such as brand recognition, customer lock-in, and network effects."
+      },
+      {
+        q: "Which framework analyzes the external macro-environment of an e-business?",
+        opts: ["SWOT analysis","Balanced Scorecard","PESTEL analysis","Value chain analysis"],
+        ans: 2,
+        exp: "PESTEL analysis (Political, Economic, Social, Technological, Environmental, Legal) provides a structured framework for analyzing macro-environmental factors affecting a business."
+      },
+      {
+        q: "The value chain model (Porter) identifies activities that:",
+        opts: ["Determine a company's stock price","Create and deliver value to customers","Set industry-wide pricing standards","Regulate online transactions"],
+        ans: 1,
+        exp: "Porter's value chain breaks down a company's activities into primary (inbound logistics, operations, outbound logistics, marketing, service) and support activities that collectively create and deliver customer value."
+      },
+      {
+        q: "Digital transformation in strategy primarily involves:",
+        opts: ["Digitizing existing paper documents only","Using digital technologies to fundamentally change how a business operates and delivers value","Launching a social media account","Hiring IT staff"],
+        ans: 1,
+        exp: "Digital transformation goes beyond digitization to fundamentally reimagine and restructure business processes, culture, and customer experiences using digital technologies."
+      },
+      {
+        q: "A 'blue ocean strategy' in e-business seeks to:",
+        opts: ["Compete intensely in existing crowded markets","Create uncontested new market spaces by offering unique value","Undercut all competitors on price","Copy successful competitor strategies"],
+        ans: 1,
+        exp: "Blue ocean strategy (Kim & Mauborgne) aims to create new, uncontested market spaces ('blue oceans') with no competition, rather than fighting for share in existing 'red ocean' markets."
+      },
+      {
+        q: "Strategic alliances in e-business are MOST useful for:",
+        opts: ["Avoiding all competition","Accessing complementary resources, capabilities, or markets without full mergers","Eliminating all suppliers","Reducing product quality"],
+        ans: 1,
+        exp: "Strategic alliances allow companies to share resources, technology, and market access to achieve objectives they could not reach as effectively alone, without the complexity of a full merger."
+      },
+      {
+        q: "Key Performance Indicators (KPIs) in e-business strategy are used to:",
+        opts: ["Measure and monitor progress toward strategic objectives","Set employee salaries","Design website aesthetics","Manage warehouse inventory"],
+        ans: 0,
+        exp: "KPIs are quantifiable metrics used to evaluate an e-business's performance against its strategic objectives, such as conversion rate, customer acquisition cost, or revenue per visitor."
+      },
+      {
+        q: "Competitive intelligence in e-business involves:",
+        opts: ["Hacking competitor systems","Systematically gathering and analyzing publicly available information about competitors","Copying competitor websites","Poaching competitor employees"],
+        ans: 1,
+        exp: "Competitive intelligence is the ethical and systematic collection and analysis of publicly available information about competitors' strategies, products, and market positions to inform decision-making."
+      },
+      {
+        q: "Which concept describes structuring a business for maximum digital advantage by 'born on the internet' design?",
+        opts: ["Legacy system migration","Digital-native business design","Traditional management restructuring","Offline-first strategy"],
+        ans: 1,
+        exp: "Digital-native businesses are designed from the ground up with digital technology at their core, rather than adapting traditional models to digital environments."
+      },
+      {
+        q: "Omnichannel strategy in e-business means:",
+        opts: ["Selling through only one channel exclusively","Providing a seamless, integrated customer experience across all channels (online, mobile, in-store)","Using multiple social media platforms only","Targeting international markets only"],
+        ans: 1,
+        exp: "Omnichannel strategy integrates all customer touchpoints—website, mobile app, social media, physical store—so customers enjoy a seamless, consistent experience across all channels."
+      },
+      {
+        q: "The Balanced Scorecard framework evaluates performance across:",
+        opts: ["Revenue and profit only","Financial, Customer, Internal Processes, and Learning & Growth perspectives","Marketing and sales metrics only","Technology and logistics only"],
+        ans: 1,
+        exp: "The Balanced Scorecard (Kaplan & Norton) measures business performance across four perspectives: Financial, Customer, Internal Business Processes, and Learning & Growth."
+      },
+      {
+        q: "A 'pivot' in e-business strategy refers to:",
+        opts: ["Completely shutting down the business","A structured course correction that tests a new fundamental assumption about the product or strategy","Launching a new product line while maintaining all current lines","Hiring a new CEO"],
+        ans: 1,
+        exp: "A pivot is a deliberate change in strategy—adjusting the product, target market, or business model based on learning and feedback, while retaining core capabilities and vision."
+      },
+    ]
+  },
+  {
+    id: 's6',
+    title: 'Supply Chain Management & Demand',
+    questions: [
+      {
+        q: "E-SCM (Electronic Supply Chain Management) primarily refers to:",
+        opts: ["Managing employee schedules online","Using digital technologies and internet to manage supply chain activities","Electric vehicle delivery fleets","Online procurement of office supplies only"],
+        ans: 1,
+        exp: "E-SCM applies internet and digital technologies to manage and integrate supply chain processes—from procurement to logistics to customer delivery—more efficiently and transparently."
+      },
+      {
+        q: "The 'bullwhip effect' in supply chains describes:",
+        opts: ["A product becoming very popular suddenly","Demand variability amplification as orders move upstream from retailers to suppliers","A logistics method for rapid delivery","A discount pricing strategy"],
+        ans: 1,
+        exp: "The bullwhip effect describes how small fluctuations in consumer demand get amplified as information moves upstream through the supply chain, causing retailers, wholesalers, and manufacturers to over- or under-order."
+      },
+      {
+        q: "Which technology improves supply chain visibility by tracking products in real-time throughout distribution?",
+        opts: ["Email","RFID (Radio Frequency Identification) and IoT sensors","Printed barcodes only","Telephone ordering systems"],
+        ans: 1,
+        exp: "RFID and IoT sensors enable real-time tracking of goods throughout the supply chain, improving visibility, reducing shrinkage, and enhancing inventory accuracy."
+      },
+      {
+        q: "Just-in-Time (JIT) inventory management seeks to:",
+        opts: ["Build the largest possible inventory stockpile","Receive goods only as they are needed in the production process to minimize inventory costs","Delay all supplier payments","Order products monthly in bulk"],
+        ans: 1,
+        exp: "JIT inventory management minimizes holding costs by ensuring materials and products arrive precisely when needed, reducing warehouse costs and waste."
+      },
+      {
+        q: "Which of the following is a key benefit of e-procurement?",
+        opts: ["Increased paperwork and manual processes","Reduced purchasing costs, faster ordering, and better supplier management","Slower delivery times","Reduced supplier options"],
+        ans: 1,
+        exp: "E-procurement systems automate purchasing processes, reducing costs through competitive bidding, faster order cycles, better supplier management, and reduced administrative overhead."
+      },
+      {
+        q: "Demand forecasting in e-business is enhanced by:",
+        opts: ["Relying solely on historical sales data from paper records","Analyzing real-time customer behavioral data, market trends, and predictive analytics","Guessing future demand","Using only quarterly sales reports"],
+        ans: 1,
+        exp: "Modern demand forecasting combines historical data with real-time behavioral analytics, external market signals, and machine learning to predict demand more accurately."
+      },
+      {
+        q: "Drop-shipping as a supply chain model involves:",
+        opts: ["The retailer holding large inventory stocks","The retailer selling products it doesn't physically stock—orders are fulfilled directly by the supplier","Delivering goods by drone","Shipping damaged goods back to suppliers"],
+        ans: 1,
+        exp: "In drop-shipping, the retailer sells products without holding inventory. When a customer orders, the retailer forwards the order to a third-party supplier who ships directly to the customer."
+      },
+      {
+        q: "What does 'last-mile delivery' refer to in e-commerce logistics?",
+        opts: ["The longest leg of international shipping","The final step of delivery from a distribution hub to the end customer's location","International customs clearance","Return shipping processes"],
+        ans: 1,
+        exp: "Last-mile delivery is the final, most costly and complex stage of the delivery process—moving goods from a transportation hub to the customer's address."
+      },
+      {
+        q: "Electronic Data Interchange (EDI) in supply chain management enables:",
+        opts: ["Social media communication between businesses","Standardized electronic exchange of business documents between organizations","Video conferencing with suppliers","Email marketing to customers"],
+        ans: 1,
+        exp: "EDI enables businesses to exchange standard business documents (purchase orders, invoices, shipping notices) electronically in a structured format, automating supply chain communications."
+      },
+      {
+        q: "Which strategy involves a company managing the inventory of its retail partners on their behalf?",
+        opts: ["Drop-shipping","Vendor-Managed Inventory (VMI)","Just-in-Time","Cross-docking"],
+        ans: 1,
+        exp: "Vendor-Managed Inventory (VMI) is a supply chain model where the supplier monitors and replenishes the buyer's inventory, reducing stockouts and overstock for the retailer."
+      },
+      {
+        q: "Cross-docking in logistics refers to:",
+        opts: ["Shipping goods internationally","Transferring incoming goods directly from receiving to shipping with minimal storage time","Long-term warehousing of goods","Returning goods to suppliers"],
+        ans: 1,
+        exp: "Cross-docking involves transferring incoming shipments directly to outbound transport with minimal storage time, reducing warehousing costs and speeding up distribution."
+      },
+      {
+        q: "Supply chain integration means:",
+        opts: ["Each supply chain member operates independently","Coordinating and linking all supply chain activities and sharing information across the network","Merging all supply chain companies into one","Using only domestic suppliers"],
+        ans: 1,
+        exp: "Supply chain integration coordinates processes, information, and relationships across the supply chain—from suppliers through to end consumers—to improve efficiency, reduce costs, and better meet demand."
+      },
+      {
+        q: "Reverse logistics in e-commerce refers to:",
+        opts: ["Shipping goods from manufacturing to retail","The process of moving goods from the customer back through the supply chain (returns, recycling)","Backwards pricing strategies","Shipping products from an overseas manufacturer"],
+        ans: 1,
+        exp: "Reverse logistics manages the return of goods from consumers back through the supply chain for returns, repairs, recycling, or disposal—a growing challenge in e-commerce."
+      },
+      {
+        q: "Which factor MOST challenges e-commerce supply chains compared to traditional retail?",
+        opts: ["Lower customer expectations","The need to fulfill individual orders directly to homes rather than bulk store deliveries","Less competition","Simpler logistics networks"],
+        ans: 1,
+        exp: "E-commerce requires fulfilling millions of individual customer orders and delivering directly to homes—far more complex and costly per unit than bulk delivery to physical retail stores."
+      },
+      {
+        q: "Big data in supply chain management is MOST useful for:",
+        opts: ["Replacing all human workers","Improving demand forecasting, identifying inefficiencies, and optimizing inventory levels","Designing product packaging","Writing supplier contracts"],
+        ans: 1,
+        exp: "Big data analytics applied to supply chains helps businesses improve forecast accuracy, identify bottlenecks, optimize inventory, and predict supply disruptions before they occur."
+      },
+    ]
+  },
+  {
+    id: 's7',
+    title: 'Digital Marketing & Customer Relationship',
+    questions: [
+      {
+        q: "Search Engine Optimization (SEO) primarily aims to:",
+        opts: ["Pay for top positions in search results","Improve a website's organic (non-paid) ranking in search engine results","Redesign a company's logo","Increase server processing speed"],
+        ans: 1,
+        exp: "SEO involves optimizing website content, structure, and authority to improve organic (unpaid) rankings in search engine results, driving free targeted traffic."
+      },
+      {
+        q: "Pay-Per-Click (PPC) advertising means:",
+        opts: ["Advertisers pay a flat monthly fee","Advertisers pay only when a user clicks on their advertisement","Users pay to view content","Publishers pay to host advertisements"],
+        ans: 1,
+        exp: "PPC is a digital advertising model where advertisers pay a fee each time their ad is clicked, making it a performance-based model commonly used in Google Ads and social media advertising."
+      },
+      {
+        q: "CRM (Customer Relationship Management) systems are used to:",
+        opts: ["Manage supply chain logistics","Store, manage, and analyze customer interactions and data to improve relationships","Design product packaging","Track employee performance only"],
+        ans: 1,
+        exp: "CRM systems centralize customer data and interactions to help businesses manage relationships, improve customer service, personalize marketing, and increase retention."
+      },
+      {
+        q: "Content marketing differs from traditional advertising because it:",
+        opts: ["Is more expensive per impression","Focuses on creating valuable content to attract customers rather than direct selling","Only uses visual media","Is exclusively paid promotion"],
+        ans: 1,
+        exp: "Content marketing builds audience trust and attracts customers by consistently creating and sharing valuable, relevant content rather than directly promoting products."
+      },
+      {
+        q: "Email marketing is considered effective in e-business because:",
+        opts: ["It guarantees 100% delivery and open rates","It provides high ROI and enables personalized, direct communication with customers","It is entirely free with no costs","It replaces the need for a website"],
+        ans: 1,
+        exp: "Email marketing consistently delivers one of the highest ROI of digital channels, allowing personalized, targeted communication directly to customers who have opted in."
+      },
+      {
+        q: "The conversion rate in digital marketing measures:",
+        opts: ["The number of website visitors","The percentage of visitors who complete a desired action (purchase, sign-up, etc.)","The speed of website loading","The total advertising expenditure"],
+        ans: 1,
+        exp: "Conversion rate is the percentage of website visitors who complete a desired action—such as making a purchase, signing up for a newsletter, or downloading an app."
+      },
+      {
+        q: "Social media marketing enables businesses to:",
+        opts: ["Only broadcast one-way messages to customers","Engage in two-way communication, build communities, and leverage user-generated content","Avoid all customer feedback","Only target customers over 50"],
+        ans: 1,
+        exp: "Social media enables authentic two-way engagement with customers, community building around brands, influencer partnerships, and leveraging user-generated content for organic reach."
+      },
+      {
+        q: "A/B testing in digital marketing involves:",
+        opts: ["Testing two different physical store layouts","Comparing two versions of a webpage or ad to determine which performs better","Hiring two marketing agencies simultaneously","Offering two price points for the same product"],
+        ans: 1,
+        exp: "A/B testing is a controlled experiment comparing two variants (A and B) of a webpage, email, or ad to determine which version achieves better performance on a chosen metric."
+      },
+      {
+        q: "Customer segmentation in digital marketing helps businesses by:",
+        opts: ["Treating all customers identically","Dividing customers into groups based on shared characteristics to deliver targeted messages","Reducing the number of products offered","Eliminating customer service"],
+        ans: 1,
+        exp: "Customer segmentation divides the market into distinct groups with shared needs, behaviors, or demographics, enabling more targeted and effective marketing communications."
+      },
+      {
+        q: "Which metric measures the profitability of digital marketing campaigns?",
+        opts: ["Page views","Return on Investment (ROI) or Return on Ad Spend (ROAS)","Number of social media followers","Website font size"],
+        ans: 1,
+        exp: "ROI (or ROAS—Return on Ad Spend) measures the revenue generated relative to the cost of marketing campaigns, indicating their profitability."
+      },
+      {
+        q: "Influencer marketing leverages:",
+        opts: ["Only celebrity endorsements requiring large budgets","The credibility and reach of trusted social media personalities to promote products","Traditional billboard advertising","Corporate press releases only"],
+        ans: 1,
+        exp: "Influencer marketing uses social media personalities with loyal, engaged followings to authentically promote products, ranging from mega-celebrities to micro-influencers in niche communities."
+      },
+      {
+        q: "The customer journey in digital marketing maps:",
+        opts: ["The physical path customers walk in a store","All the touchpoints and stages a customer goes through from awareness to purchase and beyond","The logistics route of package delivery","Employee onboarding steps"],
+        ans: 1,
+        exp: "The customer journey map charts every interaction a customer has with a brand—from first awareness through consideration, purchase, and post-purchase—across all channels."
+      },
+      {
+        q: "Personalization in e-business marketing refers to:",
+        opts: ["Using the same message for all customers","Tailoring content, products, and communications to individual customer preferences and behaviors","Printing customer names on packaging","Offering personalized staff uniforms"],
+        ans: 1,
+        exp: "Personalization uses customer data to deliver individualized experiences, messages, product recommendations, and pricing, significantly improving engagement and conversion rates."
+      },
+      {
+        q: "Net Promoter Score (NPS) measures:",
+        opts: ["Revenue growth rate","The likelihood of customers recommending a company to others","Website traffic","Social media engagement"],
+        ans: 1,
+        exp: "NPS is a customer loyalty metric based on one question: 'How likely are you to recommend this company to a friend?' Scores classify customers as Promoters, Passives, or Detractors."
+      },
+      {
+        q: "Retargeting (remarketing) in digital advertising aims to:",
+        opts: ["Reach new customers who have never heard of a brand","Re-engage users who have previously visited a website but didn't convert","Reduce advertising budgets","Target only customers aged 18-25"],
+        ans: 1,
+        exp: "Retargeting uses cookies to identify website visitors who left without converting, then serves them targeted ads on other sites to bring them back and complete a desired action."
+      },
+    ]
+  },
+  {
+    id: 's8',
+    title: 'E-Business Security, Ethics & Legal Issues',
+    questions: [
+      {
+        q: "Which type of cyber attack involves encrypting a victim's data and demanding payment for decryption?",
+        opts: ["Phishing","Ransomware","SQL injection","DDoS attack"],
+        ans: 1,
+        exp: "Ransomware malware encrypts the victim's files or systems, then demands a ransom payment (usually in cryptocurrency) in exchange for the decryption key."
+      },
+      {
+        q: "Phishing attacks in e-business involve:",
+        opts: ["Physically stealing computers from offices","Deceptive emails or websites designed to trick users into revealing sensitive information","Flooding a website with traffic","Hacking into databases through software vulnerabilities"],
+        ans: 1,
+        exp: "Phishing uses fraudulent emails, messages, or websites that impersonate trusted entities to trick users into disclosing passwords, credit card numbers, or other sensitive data."
+      },
+      {
+        q: "A Distributed Denial of Service (DDoS) attack works by:",
+        opts: ["Stealing customer database records","Overwhelming a server with traffic from multiple sources to make it unavailable","Inserting malicious code into a database","Intercepting encrypted communications"],
+        ans: 1,
+        exp: "DDoS attacks flood a target server or network with traffic from many sources simultaneously, making the service unavailable to legitimate users."
+      },
+      {
+        q: "HTTPS (Hypertext Transfer Protocol Secure) indicates that a website:",
+        opts: ["Loads faster than normal websites","Uses encryption to secure data transmission between browser and server","Is government-approved","Has no advertisements"],
+        ans: 1,
+        exp: "HTTPS indicates that communication between the user's browser and the web server is encrypted using TLS/SSL, protecting data from interception during transmission."
+      },
+      {
+        q: "The GDPR (General Data Protection Regulation) primarily protects:",
+        opts: ["Businesses from competitor copying","Individual citizens' personal data and privacy rights","Company intellectual property","Governments from cyber attacks"],
+        ans: 1,
+        exp: "The EU's GDPR establishes rights for individuals over their personal data and imposes obligations on organizations collecting and processing that data."
+      },
+      {
+        q: "Two-factor authentication (2FA) improves account security by:",
+        opts: ["Requiring two different passwords","Requiring proof of identity via two separate methods (e.g., password + SMS code)","Automatically logging out after two minutes","Requiring two email addresses"],
+        ans: 1,
+        exp: "2FA adds an extra security layer by requiring users to verify identity through two different methods—typically something they know (password) and something they have (phone code)."
+      },
+      {
+        q: "Ethical issues in e-business data collection include all of the following EXCEPT:",
+        opts: ["Collecting data without informed consent","Selling user data to third parties without disclosure","Storing data using strong encryption","Using data to manipulate vulnerable consumers"],
+        ans: 2,
+        exp: "Storing data with strong encryption is a security best practice, not an ethical concern. The ethical concerns relate to transparency, consent, and protecting users from exploitation."
+      },
+      {
+        q: "Intellectual Property (IP) protection in e-business is important because:",
+        opts: ["It prevents all competition","It protects unique creations (software, content, brands) from unauthorized use","It regulates internet prices","It determines website design standards"],
+        ans: 1,
+        exp: "IP protection (copyright, trademarks, patents) ensures that creators and businesses can benefit from their innovations and creative works without others using them without permission."
+      },
+      {
+        q: "Net neutrality refers to the principle that:",
+        opts: ["All businesses pay the same internet tax","Internet Service Providers must treat all internet traffic equally without discrimination","Only neutral websites are allowed online","The internet generates no economic value"],
+        ans: 1,
+        exp: "Net neutrality holds that ISPs should treat all internet traffic equally—not blocking, throttling, or charging differently based on content source or type."
+      },
+      {
+        q: "Which of the following BEST describes cybersecurity risk management?",
+        opts: ["Avoiding all use of internet technology","Systematically identifying, assessing, and mitigating threats to digital assets","Ensuring all employees know how to code","Backing up data monthly"],
+        ans: 1,
+        exp: "Cybersecurity risk management involves continuously identifying potential threats, assessing their likelihood and impact, and implementing controls to reduce risks to acceptable levels."
+      },
+      {
+        q: "Consumer privacy in e-business includes the right to:",
+        opts: ["Access any company's internal data","Know what data is collected about them and how it is used","Purchase goods anonymously","Use any website for free"],
+        ans: 1,
+        exp: "Consumer privacy rights include being informed about what data is collected, how it is used, who it is shared with, and the ability to access, correct, or delete that data."
+      },
+      {
+        q: "Which law governs electronic commerce contracts in many jurisdictions?",
+        opts: ["Traditional contract law only, unamended","Electronic commerce / digital signature legislation recognizing online contracts","Property law","Employment law"],
+        ans: 1,
+        exp: "Electronic commerce legislation (like the UNCITRAL Model Law on E-Commerce) establishes the legal validity of electronic contracts, signatures, and records—essential foundations for e-business."
+      },
+      {
+        q: "Cookies on e-commerce websites are primarily used to:",
+        opts: ["Speed up server processing","Track user behavior, preferences, and session data to improve experience and enable targeted advertising","Protect websites from hacking","Reduce bandwidth usage"],
+        ans: 1,
+        exp: "Cookies are small data files stored on users' devices that track browsing behavior, maintain login sessions, remember preferences, and enable personalized advertising."
+      },
+      {
+        q: "What is a firewall in the context of e-business security?",
+        opts: ["A physical wall protecting server rooms","A network security system that monitors and controls incoming/outgoing traffic based on security rules","An insurance policy for cyber attacks","A type of encryption algorithm"],
+        ans: 1,
+        exp: "A firewall is a network security device (hardware or software) that monitors and filters network traffic according to security rules, blocking unauthorized access while permitting legitimate traffic."
+      },
+      {
+        q: "The 'right to be forgotten' under GDPR allows individuals to:",
+        opts: ["Access all data held about anyone","Request that their personal data be deleted from a company's systems","Forget their own passwords","Remove competitor information from the internet"],
+        ans: 1,
+        exp: "The right to erasure (right to be forgotten) under GDPR gives individuals the right to request that their personal data be deleted where there is no compelling reason for its continued processing."
+      },
+    ]
+  },
+  {
+    id: 's9',
+    title: 'Emerging Trends & Future of E-Business',
+    questions: [
+      {
+        q: "Blockchain technology in e-business is MOST notable for:",
+        opts: ["Speeding up physical delivery","Creating decentralized, immutable transaction records that enhance transparency and trust","Designing website interfaces","Replacing all forms of currency instantly"],
+        ans: 1,
+        exp: "Blockchain's decentralized, tamper-resistant ledger creates transparency and trust in transactions without requiring a central authority, with applications in payments, supply chain, and contracts."
+      },
+      {
+        q: "Augmented Reality (AR) in e-commerce primarily enhances:",
+        opts: ["Back-end supply chain management","The customer experience by overlaying digital information on the physical world (e.g., virtual try-ons)","Accounting and finance processes","Government e-services"],
+        ans: 1,
+        exp: "AR overlays digital content onto the real world through devices, enabling e-commerce applications like virtual product try-ons (IKEA Place, Snapchat filters) that reduce return rates."
+      },
+      {
+        q: "Voice commerce refers to:",
+        opts: ["Customer service calls only","Using voice-activated devices (like Amazon Alexa) to search, browse, and purchase products","In-store audio announcements","Podcast advertising only"],
+        ans: 1,
+        exp: "Voice commerce (v-commerce) enables customers to search for products and make purchases through voice-activated smart speakers and virtual assistants like Amazon Alexa and Google Assistant."
+      },
+      {
+        q: "The 'sharing economy' (as exemplified by Airbnb and Uber) is characterized by:",
+        opts: ["Government ownership of all assets","Peer-to-peer sharing or renting of underutilized assets, facilitated by digital platforms","Free access to all services","Traditional hotel and taxi industries"],
+        ans: 1,
+        exp: "The sharing economy uses digital platforms to connect individuals who want to share, rent, or exchange underutilized assets (homes, cars, skills) directly with others."
+      },
+      {
+        q: "Cryptocurrency as a payment method in e-business offers:",
+        opts: ["Government-guaranteed deposits","Decentralized, borderless transactions with potential lower fees but higher volatility","Zero transaction fees always","Guaranteed price stability"],
+        ans: 1,
+        exp: "Cryptocurrencies enable peer-to-peer, borderless digital payments without traditional financial intermediaries, offering potential benefits but also challenges including price volatility and regulatory uncertainty."
+      },
+      {
+        q: "Social commerce refers to:",
+        opts: ["Government social programs delivered online","The integration of e-commerce functionality directly within social media platforms","Corporate social responsibility online","Non-profit fundraising online"],
+        ans: 1,
+        exp: "Social commerce integrates buying and selling capabilities directly within social media platforms (Instagram Shopping, TikTok Shop), allowing users to discover and purchase products without leaving the app."
+      },
+      {
+        q: "The metaverse in the context of e-business represents:",
+        opts: ["An advanced search engine","Persistent, immersive 3D virtual environments where businesses can operate, sell, and engage customers","A new type of operating system","A government data center"],
+        ans: 1,
+        exp: "The metaverse is a network of interconnected 3D virtual environments where businesses can create virtual stores, experiences, and commerce—blurring physical and digital boundaries."
+      },
+      {
+        q: "Sustainable e-business practices focus on:",
+        opts: ["Maximizing only short-term profits","Balancing economic growth with environmental and social responsibility","Eliminating all digital activities","Expanding packaging for better product protection"],
+        ans: 1,
+        exp: "Sustainable e-business integrates environmental responsibility (reducing carbon footprint from logistics and data centers) and social responsibility into core business strategy."
+      },
+      {
+        q: "Machine learning in e-business customer experience is BEST demonstrated by:",
+        opts: ["Fixed price lists","Personalized product recommendations based on browsing and purchase history","Printed product catalogues","Random product suggestions"],
+        ans: 1,
+        exp: "Machine learning algorithms analyze customer behavioral data to predict preferences and generate personalized product recommendations in real-time, as used by Amazon and Netflix."
+      },
+      {
+        q: "Chatbots in e-business customer service use which technology?",
+        opts: ["Physical robots","Artificial Intelligence and Natural Language Processing (NLP)","Telephone switchboards","Fax machines"],
+        ans: 1,
+        exp: "Modern chatbots use AI and Natural Language Processing to understand and respond to customer queries in human-like conversation, providing 24/7 automated customer support."
+      },
+      {
+        q: "Subscription box services (like HelloFresh or Dollar Shave Club) represent which trend?",
+        opts: ["Decline of e-commerce","Recurring revenue models combined with personalization and convenience","Single transaction models","Government procurement models"],
+        ans: 1,
+        exp: "Subscription box services combine recurring revenue stability with personalized curation and convenience, creating habitual purchase patterns and high customer lifetime values."
+      },
+      {
+        q: "Platform economy disruption refers to:",
+        opts: ["Physical retailers expanding internationally","Digital platforms fundamentally transforming industries by creating new ways to connect supply and demand","Computer system failures","Government deregulation of banking"],
+        ans: 1,
+        exp: "Platform economy disruption occurs when digital platforms fundamentally change industry dynamics by efficiently connecting buyers and sellers, often bypassing traditional intermediaries (Uber disrupting taxis, Airbnb disrupting hotels)."
+      },
+      {
+        q: "Hyper-personalization in future e-business will likely use:",
+        opts: ["Mass-market, one-size-fits-all approaches","Real-time data, AI, and predictive analytics to deliver uniquely tailored experiences for each individual","Standard demographic segmentation only","Annual customer surveys"],
+        ans: 1,
+        exp: "Hyper-personalization goes beyond basic segmentation to deliver real-time, individualized content, offers, and experiences to each customer using AI analysis of behavioral and contextual data."
+      },
+      {
+        q: "The role of data analytics in the future of e-business will be to:",
+        opts: ["Replace human decision-making entirely","Continuously inform and improve business decisions, product development, and customer experience using insights from vast data sets","Eliminate the need for marketing","Reduce the importance of customer feedback"],
+        ans: 1,
+        exp: "Data analytics will be central to e-business strategy, enabling data-driven decision-making across all functions from product development and pricing to customer service and logistics."
+      },
+      {
+        q: "Which of the following BEST describes the future trajectory of e-business?",
+        opts: ["Declining importance as physical retail dominates again","Continued growth driven by mobile, AI, social commerce, and convergence of physical and digital experiences","Consolidation into just two or three global platforms","Replacement by completely automated, humanless commerce"],
+        ans: 1,
+        exp: "E-business will continue growing and evolving, driven by mobile adoption, AI capabilities, social commerce integration, and the blurring of online/offline experiences through technologies like AR and IoT."
+      },
+    ]
+  }
+];
+
+// ── Render ──
+let totalAnswered = 0;
+let totalCorrect = 0;
+let totalQuestions = 0;
+
+const container = document.getElementById('quiz-container');
+
+sessions.forEach(session => {
+  totalQuestions += session.questions.length;
+  const sec = document.createElement('div');
+  sec.className = 'session-section';
+  sec.dataset.session = session.id;
+
+  sec.innerHTML = `
+    <div class="session-header">
+      <span class="session-badge">${session.id.toUpperCase()}</span>
+      <span class="session-title">${session.title}</span>
+      <span class="q-count">${session.questions.length} questions</span>
+    </div>
+  `;
+
+  session.questions.forEach((q, qi) => {
+    const globalIndex = sessions.slice(0, sessions.indexOf(session)).reduce((a,s)=>a+s.questions.length,0) + qi + 1;
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `q-${session.id}-${qi}`;
+
+    const optHTML = q.opts.map((opt, oi) => {
+      const labels = ['A','B','C','D'];
+      return `<button class="option-btn" data-session="${session.id}" data-qi="${qi}" data-oi="${oi}" onclick="answer(this, ${q.ans}, ${oi}, '${session.id}', ${qi})">
+        <span class="opt-label">${labels[oi]}</span>${opt}
+      </button>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="q-number">Q${globalIndex}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optHTML}</div>
+      <div class="explanation" id="exp-${session.id}-${qi}"><strong>Explanation:</strong> ${q.exp}</div>
+    `;
+    sec.appendChild(card);
+  });
+
+  container.appendChild(sec);
+});
+
+function answer(btn, correct, chosen, sid, qi) {
+  const card = document.getElementById(`q-${sid}-${qi}`);
+  const btns = card.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    totalCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+  }
+
+  document.getElementById(`exp-${sid}-${qi}`).classList.add('show');
+  totalAnswered++;
+  updateScore();
+}
+
+function updateScore() {
+  const bar = document.getElementById('score-bar');
+  bar.style.display = 'block';
+  document.getElementById('score-num').textContent = `${totalCorrect} / ${totalAnswered}`;
+  const pct = Math.round((totalCorrect / totalAnswered) * 100);
+  document.getElementById('pct-num').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('pct-num').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--yellow)' : 'var(--red)';
+}
+
+function filterSession(id, btnEl) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  document.querySelectorAll('.session-section').forEach(sec => {
+    if (id === 'all' || sec.dataset.session === id) sec.classList.remove('hidden');
+    else sec.classList.add('hidden');
+  });
+}
+
+function resetAll() {
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('correct','wrong');
+  });
+  document.querySelectorAll('.explanation').forEach(e => e.classList.remove('show'));
+  totalAnswered = 0;
+  totalCorrect = 0;
+  document.getElementById('score-bar').style.display = 'none';
+}
+
+function revealAll() {
+  sessions.forEach(session => {
+    session.questions.forEach((q, qi) => {
+      const card = document.getElementById(`q-${session.id}-${qi}`);
+      if (!card) return;
+      const btns = card.querySelectorAll('.option-btn');
+      if (btns[0].disabled) return; // already answered
+      btns.forEach(b => b.disabled = true);
+      btns[q.ans].classList.add('correct');
+      document.getElementById(`exp-${session.id}-${qi}`).classList.add('show');
+    });
+  });
+}
+</script>
+</body>
+</html>
